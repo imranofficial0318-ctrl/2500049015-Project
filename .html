@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Report System</title>
+  <style>
+    body {
+      margin: 0;
+      background: #f4f6fb;
+      color: #172b4d;
+      font: 15px Arial, sans-serif;
+    }
+
+    header {
+      padding: 18px 24px;
+      color: white;
+      background: #17355d;
+    }
+
+    main {
+      max-width: 1050px;
+      margin: 28px auto;
+      padding: 0 18px;
+    }
+
+    h1, h2, p { margin-top: 0; }
+    h1 { margin-bottom: 4px; font-size: 22px; }
+    header p { margin: 0; color: #d5deeb; }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    button, input, select, textarea {
+      padding: 10px;
+      border: 1px solid #d7deea;
+      border-radius: 7px;
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      background: #3764eb;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover { background: #284fce; }
+    nav button { background: white; color: #17355d; border: 1px solid #d7deea; }
+    nav button.active { background: #3764eb; color: white; }
+
+    section { display: none; }
+    section.active { display: block; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card, .panel {
+      padding: 18px;
+      background: white;
+      border: 1px solid #e1e6ef;
+      border-radius: 10px;
+    }
+
+    .card span { display: block; color: #718096; font-size: 13px; }
+    .card strong { display: block; margin-top: 7px; font-size: 24px; }
+
+    .panel { margin-bottom: 16px; }
+    .panel h2 { margin-bottom: 14px; font-size: 18px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field { display: grid; gap: 5px; }
+    .field label { font-size: 13px; font-weight: bold; }
+    .wide { grid-column: 1 / -1; }
+    input, select, textarea { width: 100%; box-sizing: border-box; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+    }
+
+    th, td {
+      padding: 11px;
+      border-bottom: 1px solid #e1e6ef;
+      text-align: left;
+    }
+
+    th { color: #718096; font-size: 12px; }
+    .muted { color: #718096; font-size: 13px; }
+    .remark { margin-top: 8px; padding: 10px; background: #f4f6fb; border-radius: 6px; }
+
+    @media (max-width: 650px) {
+      .cards, .form-grid { grid-template-columns: 1fr; }
+      .wide { grid-column: auto; }
+      .table-wrap { overflow-x: auto; }
+      table { min-width: 650px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Student Report System</h1>
+    <p>Academic progress, attendance, and teacher feedback</p>
+  </header>
+
+  <main>
+    <nav>
+      <button class="active" data-page="overview">Overview</button>
+      <button data-page="reports">Reports</button>
+      <button data-page="entry">Enter Assessment</button>
+      <button data-page="portal">Student / Parent Lookup</button>
+      <button data-page="settings">Grading Settings</button>
+    </nav>
+
+    <section id="overview" class="active">
+      <h2>Class Overview</h2>
+      <div class="cards">
+        <div class="card"><span>Students</span><strong id="studentCount">0</strong></div>
+        <div class="card"><span>Reports recorded</span><strong id="reportCount">0</strong></div>
+        <div class="card"><span>Average marks</span><strong id="averageMarks">—</strong></div>
+      </div>
+      <div class="panel">
+        <h2>Subject performance</h2>
+        <div id="analytics"></div>
+      </div>
+    </section>
+
+    <section id="reports">
+      <h2>Student Progress Reports</h2>
+      <div class="panel">
+        <input id="reportSearch" type="search" placeholder="Search by student name or ID">
+        <div class="table-wrap" style="margin-top:14px">
+          <table>
+            <thead>
+              <tr>
+                <th>Student</th><th>Term</th><th>Subject</th>
+                <th>Marks</th><th>Attendance</th><th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="reportRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="entry">
+      <h2>Enter Assessment</h2>
+      <form class="panel" id="reportForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="student">Student</label>
+            <select id="student" required></select>
+          </div>
+          <div class="field">
+            <label for="term">Term / reporting period</label>
+            <input id="term" required value="Term 2">
+          </div>
+          <div class="field">
+            <label for="subject">Subject</label>
+            <input id="subject" required placeholder="e.g. Mathematics">
+          </div>
+          <div class="field">
+            <label for="marks">Marks (%)</label>
+            <input id="marks" type="number" min="0" max="100" required>
+          </div>
+          <div class="field">
+            <label for="attendance">Attendance (%)</label>
+            <input id="attendance" type="number" min="0" max="100" required>
+          </div>
+          <div class="field">
+            <label for="date">Assessment date</label>
+            <input id="date" type="date" required>
+          </div>
+          <div class="field wide">
+            <label for="remark">Teacher remark</label>
+            <textarea id="remark" rows="3" required
+              placeholder="Write a short progress comment"></textarea>
+          </div>
+        </div>
+        <p style="margin-top:15px"><button type="submit">Save Assessment</button></p>
+      </form>
+    </section>
+
+    <section id="portal">
+      <h2>Student / Parent Report Lookup</h2>
+      <form class="panel" id="lookupForm">
+        <label for="studentId">Enter student ID</label>
+        <div style="display:flex;gap:8px;margin-top:7px">
+          <input id="studentId" placeholder="For example: STU-101" required>
+          <button type="submit">View Report</button>
+        </div>
+        <p class="muted">Sample IDs: STU-101, STU-102, STU-103</p>
+      </form>
+      <div id="studentReport"></div>
+    </section>
+
+    <section id="settings">
+      <h2>Grading Settings</h2>
+      <div class="panel">
+        <div class="field">
+          <label for="gradeFormat">Report mark display</label>
+          <select id="gradeFormat">
+            <option value="percentage">Percentage</option>
+            <option value="letter">Letter grade</option>
+            <option value="both">Percentage and letter grade</option>
+          </select>
+        </div>
+        <p style="margin-top:14px"><button id="saveSettings">Save Settings</button></p>
+        <p class="muted">Letter scale: A = 90+, B = 80+, C = 70+, D = 60+, F = below 60.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const sampleStudents = [
+      { id: "STU-101", name: "Aisha Khan", className: "Grade 10 A" },
+      { id: "STU-102", name: "Rohan Patel", className: "Grade 10 A" },
+      { id: "STU-103", name: "Maya Thomas", className: "Grade 10 B" }
+    ];
+
+    const sampleReports = [
+      {
+        studentId: "STU-101", term: "Term 1", subject: "Mathematics",
+        marks: 88, attendance: 96, date: "2025-10-20",
+        remark: "Strong problem-solving skills. Keep up the excellent work."
+      },
+      {
+        studentId: "STU-101", term: "Term 2", subject: "Science",
+        marks: 94, attendance: 97, date: "2025-12-02",
+        remark: "Excellent progress in practical work."
+      },
+      {
+        studentId: "STU-102", term: "Term 2", subject: "Mathematics",
+        marks: 82, attendance: 91, date: "2025-12-03",
+        remark: "Good understanding. Regular practice will build confidence."
+      },
+      {
+        studentId: "STU-103", term: "Term 2", subject: "English",
+        marks: 76, attendance: 88, date: "2025-12-04",
+        remark: "Steady progress. Review written feedback to keep improving."
+      }
+    ];
+
+    const storageKey = "student-report-system";
+    let savedData;
+    try {
+      savedData = JSON.parse(localStorage.getItem(storageKey)) || {};
+    } catch {
+      savedData = {};
+    }
+
+    let students = savedData.students || sampleStudents;
+    let reports = savedData.reports || sampleReports;
+    let gradeFormat = savedData.gradeFormat || "both";
+
+    function saveData() {
+      localStorage.setItem(storageKey, JSON.stringify({
+        students, reports, gradeFormat
+      }));
+      render();
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;",
+        '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+
+    function letterGrade(mark) {
+      if (mark >= 90) return "A";
+      if (mark >= 80) return "B";
+      if (mark >= 70) return "C";
+      if (mark >= 60) return "D";
+      return "F";
+    }
+
+    function displayMark(mark) {
+      const percent = Number(mark).toFixed(1) + "%";
+      const letter = letterGrade(Number(mark));
+      if (gradeFormat === "letter") return letter;
+      if (gradeFormat === "both") return percent + " (" + letter + ")";
+      return percent;
+    }
+
+    function render() {
+      const studentSelect = document.getElementById("student");
+      studentSelect.innerHTML = students.map(s =>
+        `<option value="${escapeHTML(s.id)}">${escapeHTML(s.name)} — ${escapeHTML(s.id)}</option>`
+      ).join("");
+
+      const search = document.getElementById("reportSearch").value.toLowerCase();
+      const visibleReports = reports.filter(report => {
+        const s = students.find(student => student.id === report.studentId);
+        return s && `${s.name} ${s.id}`.toLowerCase().includes(search);
+      });
+
+      document.getElementById("reportRows").innerHTML = visibleReports
+        .slice().reverse().map(report => {
+          const s = students.find(student => student.id === report.studentId);
+          return `<tr>
+            <td>${escapeHTML(s.name)}<br><span class="muted">${escapeHTML(s.id)} · ${escapeHTML(s.className)}</span></td>
+            <td>${escapeHTML(report.term)}</td>
+            <td>${escapeHTML(report.subject)}</td>
+            <td>${escapeHTML(displayMark(report.marks))}</td>
+            <td>${Number(report.attendance)}%</td>
+            <td>${escapeHTML(report.date)}</td>
+          </tr>`;
+        }).join("");
+
+      document.getElementById("studentCount").textContent = students.length;
+      document.getElementById("reportCount").textContent = reports.length;
+
+      const average = reports.length
+        ? reports.reduce((sum, r) => sum + Number(r.marks), 0) / reports.length
+        : 0;
+      document.getElementById("averageMarks").textContent =
+        reports.length ? average.toFixed(1) + "%" : "—";
+
+      const subjects = [...new Set(reports.map(r => r.subject))];
+      document.getElementById("analytics").innerHTML = subjects.map(subject => {
+        const entries = reports.filter(r => r.subject === subject);
+        const avg = entries.reduce((sum, r) => sum + Number(r.marks), 0) / entries.length;
+        return `<p><b>${escapeHTML(subject)}</b>: ${avg.toFixed(1)}% average</p>`;
+      }).join("") || "<p class='muted'>No report data yet.</p>";
+    }
+
+    document.querySelectorAll("nav button").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll("main section").forEach(s => s.classList.remove("active"));
+        button.classList.add("active");
+        document.getElementById(button.dataset.page).classList.add("active");
+      });
+    });
+
+    document.getElementById("reportForm").addEventListener("submit", event => {
+      event.preventDefault();
+      reports.push({
+        studentId: document.getElementById("student").value,
+        term: document.getElementById("term").value.trim(),
+        subject: document.getElementById("subject").value.trim(),
+        marks: Number(document.getElementById("marks").value),
+        attendance: Number(document.getElementById("attendance").value),
+        date: document.getElementById("date").value,
+        remark: document.getElementById("remark").value.trim()
+      });
+      saveData();
+      event.target.reset();
+      alert("Assessment saved.");
+    });
+
+    document.getElementById("reportSearch").addEventListener("input", render);
+
+    document.getElementById("lookupForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const id = document.getElementById("studentId").value.trim().toLowerCase();
+      const s = students.find(student => student.id.toLowerCase() === id);
+      const result = document.getElementById("studentReport");
+
+      if (!s) {
+        result.innerHTML = "<div class='panel'>Student not found. Check the ID and try again.</div>";
+        return;
+      }
+
+      const studentReports = reports.filter(report => report.studentId === s.id);
+      result.innerHTML = `<div class="panel">
+        <h2>${escapeHTML(s.name)} — ${escapeHTML(s.className)}</h2>
+        <p class="muted">Student ID: ${escapeHTML(s.id)}</p>
+        ${studentReports.map(report => `
+          <div class="panel">
+            <b>${escapeHTML(report.term)} · ${escapeHTML(report.subject)}</b>
+            <p>Marks: ${escapeHTML(displayMark(report.marks))} |
+               Attendance: ${Number(report.attendance)}% |
+               Date: ${escapeHTML(report.date)}</p>
+            <div class="remark"><b>Teacher remark:</b><br>${escapeHTML(report.remark)}</div>
+          </div>
+        `).join("") || "<p>No reports are available yet.</p>"}
+      </div>`;
+    });
+
+    document.getElementById("saveSettings").addEventListener("click", () => {
+      gradeFormat = document.getElementById("gradeFormat").value;
+      saveData();
+      alert("Grading settings saved.");
+    });
+
+    document.getElementById("gradeFormat").value = gradeFormat;
+    render();
+  </script>
+</body>
+</html>
